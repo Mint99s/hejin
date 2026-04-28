@@ -53,6 +53,8 @@ class Enemy(pygame.sprite.Sprite):
         return self.health <= 0
 
     def shoot(self):
+        if self.health <= 0:
+            return False
         current_time = pygame.time.get_ticks()
         if current_time - self.last_shot > self.shoot_cooldown:
             self.last_shot = current_time
@@ -109,6 +111,8 @@ class Boss(pygame.sprite.Sprite):
         return self.health <= 0
 
     def shoot(self):
+        if self.health <= 0:
+            return False
         current_time = pygame.time.get_ticks()
         adjusted_cooldown = self.shoot_cooldown if self.phase == 1 else self.shoot_cooldown * 0.5
         

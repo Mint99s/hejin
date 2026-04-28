@@ -265,7 +265,7 @@ class Game:
                     self.bullets.add(bullet2, bullet3)
 
         for enemy in self.level.enemies:
-            if enemy.shoot():
+            if enemy.health > 0 and enemy.shoot():
                 direction = enemy.facing_left
                 bullet = Bullet(
                     enemy.rect.centerx,
@@ -276,7 +276,7 @@ class Game:
                 self.enemy_bullets.add(bullet)
 
         if self.level.boss_active and self.level.boss:
-            if self.level.boss.shoot():
+            if self.level.boss.health > 0 and self.level.boss.shoot():
                 pattern = self.level.boss.get_shoot_pattern()
                 if pattern == 'single':
                     bullet = Bullet(
@@ -300,13 +300,19 @@ class Game:
         self._handle_collisions()
 
         if self.player.health <= 0:
+            self.bullets.empty()
+            self.enemy_bullets.empty()
             self.game_state = 'game_over'
 
         if self.current_level < LEVEL_MAX:
             if self.level.check_level_complete():
+                self.bullets.empty()
+                self.enemy_bullets.empty()
                 self.game_state = 'level_complete'
         else:
             if self.level.completed:
+                self.bullets.empty()
+                self.enemy_bullets.empty()
                 self.game_state = 'victory'
             else:
                 if not self.level.boss_active:
