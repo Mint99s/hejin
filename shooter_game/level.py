@@ -2,7 +2,7 @@ import pygame
 import os
 from settings import (
     SCREEN_WIDTH, SCREEN_HEIGHT, ASSETS_DIR,
-    ENEMIES_PER_LEVEL, PLATFORM_HEIGHT, LEVEL_MAX
+    PLATFORM_HEIGHT, LEVEL_MAX
 )
 from platform import Platform
 from enemy import Enemy, Boss
@@ -15,12 +15,13 @@ class Level:
         self.boss = None
         self.boss_active = False
         self.enemies_defeated = 0
-        self.enemies_required = ENEMIES_PER_LEVEL.get(level_num, 5)
+        self.enemies_required = 0
         self.background = pygame.image.load(os.path.join(ASSETS_DIR, 'background.png')).convert_alpha()
         self.completed = False
         
         self._create_platforms()
         self._create_enemies()
+        self.enemies_required = len(self.enemies)
 
     def _create_platforms(self):
         ground = Platform(0, SCREEN_HEIGHT - PLATFORM_HEIGHT, platform_type='ground')
@@ -95,8 +96,8 @@ class Level:
             return True
         
         if not self.boss_active:
-            alive_enemies = len([e for e in self.enemies if e.health > 0])
-            if alive_enemies == 0 and self.enemies_defeated >= self.enemies_required:
+            alive_enemies = [e for e in self.enemies if e.health > 0]
+            if len(alive_enemies) == 0:
                 if self.level_num < LEVEL_MAX:
                     return True
                 else:
@@ -122,3 +123,4 @@ class Level:
         
         self._create_platforms()
         self._create_enemies()
+        self.enemies_required = len(self.enemies)

@@ -302,17 +302,17 @@ class Game:
         if self.player.health <= 0:
             self.game_state = 'game_over'
 
-        if self.level.check_level_complete():
+        if self.current_level < LEVEL_MAX:
+            if self.level.check_level_complete():
+                self.game_state = 'level_complete'
+        else:
             if self.level.completed:
                 self.game_state = 'victory'
             else:
-                if self.current_level < LEVEL_MAX or self.level.boss_active:
-                    if self.level.boss_active and not self.level.boss:
-                        self.game_state = 'victory'
-                    elif not self.level.boss_active:
-                        self.game_state = 'level_complete'
-                else:
-                    self.game_state = 'level_complete'
+                if not self.level.boss_active:
+                    alive_enemies = [e for e in self.level.enemies if e.health > 0]
+                    if len(alive_enemies) == 0:
+                        self.level.spawn_boss()
 
     def _draw(self):
         self.level.draw(self.screen)
